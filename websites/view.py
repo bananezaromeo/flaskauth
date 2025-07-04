@@ -6,6 +6,8 @@ from . import db
 from .model import Post, User, Message ,Notification, ProfileLike
 from sqlalchemy import or_, and_
 from sqlalchemy import func
+
+
 view = Blueprint('view', __name__)
 
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
@@ -105,30 +107,57 @@ def get_users():
         'profile_pic': u.profile_pic
     } for u in users])
 
+from flask import current_app
+from cryptography.fernet import Fernet
+
+
+from config import fernet 
+@view.route('/send-message', methods=['POST'])
+@login_required
+def send_message():
+    data = request.get_json()
+    receiver_id = data['receiver_id']
+    plain_text = data['content']
+
+    
+    encrypted_content = fernet.encrypt(plain_text.encode()).decode()
+
+   
+    msg = Message(
+        sender_id=current_user.id,
+        receiver_id=receiver_id,
+        content=encrypted_content
+    )
+    db.session.add(msg)
+    db.session.commit()
+
+    return chat_with_user(receiver_id)
+
+
+
 @view.route('/messages/<int:user_id>')
 @login_required
 def chat_with_user(user_id):
     user = User.query.get_or_404(user_id)
+
     messages = Message.query.filter(
         or_(
             and_(Message.sender_id == current_user.id, Message.receiver_id == user_id),
             and_(Message.sender_id == user_id, Message.receiver_id == current_user.id)
         )
     ).order_by(Message.timestamp.asc()).all()
+
+    
+    for msg in messages:
+        try:
+            msg.content = fernet.decrypt(msg.content.encode()).decode()
+        except Exception:
+            msg.content = "[Decryption Failed]"
+
     return render_template("partials/chat_box.html", user=user, messages=messages)
 
-@view.route('/send-message', methods=['POST'])
-@login_required
-def send_message():
-    data = request.get_json()
-    msg = Message(
-        sender_id=current_user.id,
-        receiver_id=data['receiver_id'],
-        content=data['content']
-    )
-    db.session.add(msg)
-    db.session.commit()
-    return chat_with_user(data['receiver_id'])
+
+
 
 
 
