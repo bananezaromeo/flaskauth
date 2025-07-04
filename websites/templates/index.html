@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+
+{% block title %}Welcome{% endblock %}
+
+{% block content %}
+<style>
+    #section6 {
+    background-color: #222;
+    color: darkcyan;
+    padding: 40px 20px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .footer-top {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .footer-column {
+    flex: 1;
+    min-width: 200px;
+    margin: 10px;
+  }
+
+  .footer-column h5 {
+    border-bottom: 1px solid #666;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+
+  .footer-column ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .footer-column ul li {
+    margin-bottom: 10px;
+  }
+
+  .footer-column ul li a {
+    color: #ccc;
+    text-decoration: none;
+  }
+
+  .footer-column ul li a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .social-icons a {
+    margin-right: 10px;
+    color: #ccc;
+    font-size: 20px;
+  }
+
+  .social-icons a:hover {
+    color: #fff;
+  }
+
+  .footer-bottom {
+    text-align: center;
+    border-top: 1px solid #444;
+    padding-top: 15px;
+    font-size: 14px;
+    color: #aaa;
+  }
+</style>
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Portfolio Website HTML CSS Only | Codehal</title>
+    <link rel="stylesheet" href="static/stylee.css">
+
+</head>
+<body>
+    <section class="home">
+        <div class="home-content">
+            <h1>Hi, Developer </h1><br>
+            <h3>Frontend Developer ,Backend Developer or Full stack?!</h3><br>
+            <p>CARTIHub is your all-in-one platform built by developers, for developers. Whether you're a 
+              beginner or a seasoned pro, CARTIHub offers the tools, community, and resources you need
+               to build smarter, faster, and better..</p>
+            <div class="btn-box">
+                <a href="#">Hire Me</a>
+                <a href="#">Let's Talk</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer Section -->
+<div id="section6">
+    <div class="footer-top">
+      <div class="footer-column">
+        <h5>About Us</h5>
+        <p>We are a leading web solution provider with a passion for quality and innovation.</p>
+      </div>
+      <div class="footer-column">
+        <h5>Quick Links</h5>
+        <ul>
+          <li><a href="/home">Home</a></li>
+          <li><a href="#">Login</a></li>
+          <li><a href="#">SignUp</a></li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h5>Contact</h5>
+        <ul>
+          <li>Email: bananezarome@gmail.com</li>
+          <li>Phone: +250 7915 24718</li>
+          <li>Address: Kigali, Rwanda</li>
+        </ul>
+      </div>
+      <div class="footer-column">
+        <h5>Follow Us</h5>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+          <a href="#"><i class="fab fa-github"></i></a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      &copy; 2025 MyWebsite. All rights reserved.
+    </div>
+  </div>
+    
+</body>
+</html>
+{% endblock %}

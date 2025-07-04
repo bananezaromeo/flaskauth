@@ -1,0 +1,512 @@
+{% extends "base.html" %}
+{% block title %} Home {% endblock %}
+
+{% block content %}
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+
+  #section1 {
+    background-color: #0f2170;
+    min-height: 400px;
+    width: 100%;
+    padding: 20px;
+    color: white;
+  }
+
+  #section2 {
+    background-color: #0f2170;
+    height: 200px;
+    width: 100%;
+  }
+
+  .dev-card {
+    display: inline-block;
+    margin: 10px;
+    text-align: center;
+    text-decoration: none;
+    color: #f5eded;
+    transition: transform 0.2s ease;
+  }
+
+  .dev-card:hover {
+    transform: scale(1.05);
+  }
+
+  .dev-card img {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ddd;
+  }
+
+  #section4 {
+    background-color: #FFC300;
+    height: 180px;
+    width: 60%;
+  }
+
+  #section5 {
+    background-color: #DA33FF;
+    height: 180px;
+    width: 40%;
+    margin-left: 60%;
+    margin-top: -180px;
+  }
+
+  #section6 {
+    background-color: #222;
+    color: #fff;
+    padding: 40px 20px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .footer-top {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .footer-column {
+    flex: 1;
+    min-width: 200px;
+    margin: 10px;
+  }
+
+  .footer-column h5 {
+    border-bottom: 1px solid #666;
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+  }
+
+  .footer-column ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .footer-column ul li {
+    margin-bottom: 10px;
+  }
+
+  .footer-column ul li a {
+    color: #ccc;
+    text-decoration: none;
+  }
+
+  .footer-column ul li a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .social-icons a {
+    margin-right: 10px;
+    color: #ccc;
+    font-size: 20px;
+  }
+
+  .social-icons a:hover {
+    color: #fff;
+  }
+
+  .footer-bottom {
+    text-align: center;
+    border-top: 1px solid #444;
+    padding-top: 15px;
+    font-size: 14px;
+    color: #aaa;
+  }
+
+  textarea {
+    width: 60%;
+    height: 60px;
+    padding: 10px;
+    border-radius: 8px;
+    border: none;
+    resize: vertical;
+  }
+
+  button {
+    margin-top: 10px;
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+  }
+
+  .post {
+    background-color: #fff;
+    color: #000;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 8px;
+  }
+
+  .profile-pic {
+    border-radius: 50%;
+    border: 3px solid white;
+    margin-bottom: 10px;
+  }
+
+  .action-links a {
+    margin-right: 10px;
+    color: #eee;
+    text-decoration: underline;
+  }
+
+  .action-links a:hover {
+    color: #ccc;
+  }
+</style>
+
+<div id="section1" style="position: relative;">
+  <div style="position: absolute; top: 20px; right: 30px;">
+    <a href="#" title="Messages" onclick="openMessagesPopup()">
+      <i class="fas fa-envelope" style="font-size: 24px; color: white; margin-right: 20px;"></i>
+    </a>
+
+    <a href="#" title="Notifications" onclick="openNotificationsPopup()">
+      <i class="fas fa-bell" style="font-size: 24px; color: white;"></i>
+   </a>
+  </div>
+
+  <h2 style="color: white;">Welcome, {{ user.first_name }}</h2>
+
+  <!-- Inside home.html -->
+<img id="my-profile-pic"
+     src="/static/profile_pics/{{ user.profile_pic }}"
+     data-user-id="{{ user.id }}"
+     style="cursor: pointer; width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid white;">
+
+
+
+  <a href="{{ url_for('view.delete_profile_pic') }}" onclick="return confirm('Delete profile picture?');" title="Delete Profile Picture">
+    <i class="fas fa-trash" style="color:rgb(243, 157, 157); font-size: 25px;"></i>
+  </a>
+
+  <form method="POST" action="/home" enctype="multipart/form-data">
+    <label for="profile_pic">Change Profile Picture:</label><br>
+    <input type="file" name="profile_pic" id="profile_pic" accept="image/*" required>
+    <button type="submit">Upload</button>
+  </form>
+
+  <hr>
+
+  <form method="POST" action="/home">
+    <textarea name="content" placeholder="What's on your mind?"></textarea><br>
+    <button type="submit">Post</button>
+  </form>
+
+  <hr>
+
+  <h3>Your Posts</h3>
+  {% for post in posts %}
+    <div class="post">
+      <p>{{ post.content }}</p>
+      <small>Posted on {{ post.date_created.strftime('%Y-%m-%d %H:%M') }}</small><br>
+      <div class="action-links">
+        <a href="{{ url_for('view.edit_post', post_id=post.id) }}">Edit</a>
+        <a href="{{ url_for('view.delete_post', post_id=post.id) }}">Delete</a>
+      </div>
+    </div>
+  {% else %}
+    <p>No posts yet. Start sharing something!</p>
+  {% endfor %}
+</div>
+
+<div id="section2" style="padding: 20px; overflow-x: auto; white-space: nowrap;">
+  <h3 style="color: white;">Explore Developers</h3>
+  {% for dev in all_users %}
+    <a href="#" title="{{ dev.first_name }}" class="dev-card">
+      <img src="{{ url_for('static', filename='profile_pics/' + dev.profile_pic) }}" alt="Profile">
+      <div>{{ dev.first_name }}</div>
+    </a>
+  {% else %}
+    <p>No other users found.</p>
+  {% endfor %}
+</div>
+
+<div id="section4" style="padding: 20px;">
+  <h3>Trending Discussions</h3>
+  {% for post in trending_posts %}
+    <div style="background: white; color: black; padding: 10px; margin-bottom: 5px; border-radius: 8px;">
+      <strong>{{ post.user.first_name }}:</strong> {{ post.content[:100] }}...
+      <br><small>Likes: {{ post.likes_count }}</small>
+    </div>
+  {% endfor %}
+</div>
+
+<div id="section5" style="padding: 20px; background: #eee;">
+  <h3>Suggested Developers</h3>
+  {% for suggestion in suggested_devs %}
+    <div style="display: flex; align-items: center; margin-bottom: 10px;">
+      <img src="{{ url_for('static', filename='profile_pics/' + suggestion.profile_pic) }}" alt="Profile" width="50" height="50" style="border-radius: 50%; margin-right: 10px;">
+      <span>{{ suggestion.first_name }}</span>
+      <a href="#" style="margin-left: auto;">Connect</a>
+    </div>
+ {% endfor %}
+</div>
+
+<!-- Chat Popup -->
+<div id="messages-popup" style="display:none; position:fixed; top:10%; left:10%; width:80%; height:80%; background:white; z-index:1000; overflow:hidden; border-radius:10px; box-shadow:0 0 10px #000;">
+  <button onclick="closePopup()" style="float:right; margin:10px; padding:5px 10px;">Close ✖</button>
+
+  <!-- Horizontal list for new users -->
+  <div id="user-list" style="white-space: nowrap; overflow-x: auto; padding: 10px; border-bottom: 1px solid #ccc; background: #f4f4f4;"></div>
+
+  <div style="display: flex; height: calc(100% - 100px);">
+    <!-- Chat sessions (left) -->
+    <div id="chat-sessions" style="width: 30%; border-right: 1px solid #ddd; overflow-y: auto; padding: 10px;"></div>
+
+    <!-- Actual chat (right) -->
+    <div id="chat-container" style="flex-grow: 1; padding: 10px; overflow-y: auto;"></div>
+  </div>
+</div>
+
+
+
+<div id="notifications-popup" style="display:none; position:fixed; top:10%; left:10%; width:80%; height:80%; background:white; z-index:1000; overflow:auto; border-radius:10px; box-shadow:0 0 10px #000;">
+  <button onclick="closeNotificationsPopup()" style="float:right; margin:10px;">Close ✖</button>
+
+  <!-- TOP: Users List -->
+  <div id="notification-users" style="white-space: nowrap; overflow-x: auto; padding: 10px; border-bottom: 1px solid #ccc;"></div>
+
+  <!-- BOTTOM: Notifications -->
+  <div id="notification-list" style="padding: 10px;"></div>
+</div>
+
+
+<!-- Footer Section -->
+<div id="section6">
+  <div class="footer-top">
+    <div class="footer-column">
+      <h5>About Us</h5>
+      <p>We are a leading web solution provider with a passion for quality and innovation.</p>
+    </div>
+    <div class="footer-column">
+      <h5>Quick Links</h5>
+      <ul>
+        <li><a href="/home">Home</a></li>
+        <li><a href="#">Login</a></li>
+        <li><a href="#">SignUp</a></li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h5>Contact</h5>
+      <ul>
+        <li>Email: bananezarome@gmail.com</li>
+        <li>Phone: +250 7915 24718</li>
+        <li>Address: Kigali, Rwanda</li>
+      </ul>
+    </div>
+    <div class="footer-column">
+      <h5>Follow Us</h5>
+      <div class="social-icons">
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-twitter"></i></a>
+        <a href="#"><i class="fab fa-linkedin"></i></a>
+        <a href="#"><i class="fab fa-github"></i></a>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    &copy; 2025 MyWebsite. All rights reserved.
+  </div>
+</div>
+
+<!-- Final Working JS Fix -->
+<script>
+function openMessagesPopup() {
+  const userList = document.getElementById('user-list');
+  const chatSessions = document.getElementById('chat-sessions');
+  const chatContainer = document.getElementById('chat-container');
+
+  userList.innerHTML = '';
+  chatSessions.innerHTML = '';
+  chatContainer.innerHTML = '<p style="color:#555;">Select a conversation to begin</p>';
+
+  // Load users for top nav
+  fetch('/messages')
+    .then(res => res.json())
+    .then(data => {
+      data.users.forEach(user => {
+        const userCard = document.createElement('div');
+        userCard.style.display = 'inline-block';
+        userCard.style.margin = '10px';
+        userCard.style.textAlign = 'center';
+        userCard.style.cursor = 'pointer';
+        userCard.innerHTML = `
+          <img src="/static/profile_pics/${user.profile_pic}" width="60" height="60" style="border-radius: 50%;"><br>
+          <small>${user.first_name}</small>
+        `;
+        userCard.onclick = () => openChat(user.id);
+        userList.appendChild(userCard);
+      });
+    });
+
+  
+  fetch('/chat-sessions')
+    .then(res => res.json())
+    .then(data => {
+      data.sessions.forEach(session => {
+        const sessionCard = document.createElement('div');
+        sessionCard.style.display = 'flex';
+        sessionCard.style.alignItems = 'center';
+        sessionCard.style.marginBottom = '10px';
+        sessionCard.style.cursor = 'pointer';
+        sessionCard.innerHTML = `
+          <img src="/static/profile_pics/${session.profile_pic}" width="45" height="45" style="border-radius: 50%; margin-right: 10px;">
+          <div>
+            <strong>${session.first_name}</strong><br>
+            <small>${session.last_message?.slice(0, 25)}...</small>
+          </div>
+        `;
+        sessionCard.onclick = () => openChat(session.id);
+        chatSessions.appendChild(sessionCard);
+      });
+    });
+
+  document.getElementById('messages-popup').style.display = 'block';
+}
+
+function openChat(userId) {
+  fetch(`/messages/${userId}`)
+    .then(res => res.text())
+    .then(html => {
+      const chatContainer = document.getElementById('chat-container');
+      chatContainer.innerHTML = html;
+    });
+}
+
+function closePopup() {
+  document.getElementById('messages-popup').style.display = 'none';
+}
+
+document.addEventListener('submit', function(e) {
+  const form = e.target;
+  if (form && form.id === 'chat-form') {
+    e.preventDefault();
+    const receiverId = form.dataset.receiverId;
+    const input = document.getElementById('message-input');
+    const message = input.value.trim();
+    if (!message) return;
+
+    fetch('/send-message', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ receiver_id: receiverId, content: message })
+    }).then(res => res.text())
+      .then(html => {
+        document.getElementById('chat-container').innerHTML = html;
+      });
+
+    input.value = '';
+  }
+});
+
+
+
+
+
+function openNotificationsPopup() {
+  fetch('/notifications')
+    .then(res => res.json())
+    .then(data => {
+      const list = document.getElementById('notification-list');
+      list.innerHTML = '';
+      data.forEach(n => {
+        const div = document.createElement('div');
+        div.innerHTML = `<strong>${n.content}</strong><br><small>${n.timestamp}</small><hr>`;
+        list.appendChild(div);
+      });
+    });
+
+  fetch('/messages')  // Reuse to get users
+    .then(res => res.json())
+    .then(data => {
+      const container = document.getElementById('notification-users');
+      container.innerHTML = '';
+      data.users.forEach(user => {
+        const el = document.createElement('div');
+        el.style.display = 'inline-block';
+        el.style.textAlign = 'center';
+        el.style.margin = '10px';
+        el.style.cursor = 'pointer';
+        el.innerHTML = `
+          <img src="/static/profile_pics/${user.profile_pic}" width="60" height="60" style="border-radius: 50%;">
+          <br><small>${user.first_name}</small>
+        `;
+        el.onclick = () => openProfilePopup(user.id);
+        container.appendChild(el);
+      });
+    });
+
+  document.getElementById('notifications-popup').style.display = 'block';
+}
+
+function closeNotificationsPopup() {
+  document.getElementById('notifications-popup').style.display = 'none';
+}
+
+
+document.getElementById('my-profile-pic').addEventListener('click', function () {
+    const userId = this.getAttribute('data-user-id');
+    openProfilePopup(userId);
+  });
+
+  function openProfilePopup(userId) {
+    fetch(`/get-user-info/${userId}`)
+      .then(response => response.json())
+      .then(data => {
+        const popup = document.createElement('div');
+        popup.style = "position:fixed; top:20%; left:30%; width:400px; background:white; padding:20px; box-shadow:0 0 10px #000; border-radius:10px; z-index:2000;";
+        popup.id = "profile-like-popup";
+
+        popup.innerHTML = `
+          <button onclick="document.getElementById('profile-like-popup').remove()" style="float:right;">❌</button>
+          <div id="profile-pic-like" style="text-align:center; margin-top:8px;">
+            <img src="/static/profile_pics/${data.profile_pic}" width="300" style="border-radius:10px; border:1px solid #ccc;" onerror="this.src='/static/profile_pics/default.png'">
+            <div style="margin-top:10px;"><strong>${data.first_name}</strong></div>
+          </div>
+          <div style="margin-top:10px; text-align:center;">
+            <button onclick="sendLike(${userId})">❤️ Like</button>
+            <button onclick="showLikers(${userId})">👥 View Likes</button>
+          </div>
+          <div id="likers-list" style="margin-top:10px;"></div>
+        `;
+
+        document.body.appendChild(popup);
+      });
+  }
+
+  function sendLike(userId) {
+    fetch(`/like-profile/${userId}`, { method: 'POST' })
+      .then(response => response.json())
+      .then(data => alert(data.message));
+  }
+
+  function showLikers(userId) {
+    fetch(`/profile-likes/${userId}`)
+      .then(response => response.json())
+      .then(likers => {
+        const list = likers.map(liker =>
+          `<div style="margin-bottom:5px;">
+            <img src="/static/profile_pics/${liker.profile_pic}" width="30" style="border-radius:50%; vertical-align:middle; margin-right:5px;">
+            ${liker.first_name}
+          </div>`
+        ).join('');
+        document.getElementById('likers-list').innerHTML = `<strong>Liked by:</strong><br>${list}`;
+      });
+  }
+</script>
+
+{% endblock %}
+
